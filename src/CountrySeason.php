@@ -108,7 +108,7 @@ class CountrySeason
     public static function getSeasonNameZh(string $countryCode, ?DateTimeInterface $date = null): string
     {
         $season = self::getSeason($countryCode, $date);
-        return self::seasonToNameZh($season);
+        return static::seasonToNameZh($season);
     }
 
     /**
@@ -166,7 +166,7 @@ class CountrySeason
         ?DateTimeInterface $date = null
     ): string {
         $season = self::getSeason($countryCode, $date);
-        $names = self::resolveSeasonNamesForLocale($locale);
+        $names = static::resolveSeasonNamesForLocale($locale);
         return $names[$season];
     }
 
@@ -203,7 +203,7 @@ class CountrySeason
         if ($code === '' || !self::isValidCode($code)) {
             throw new \InvalidArgumentException(
                 'The country code must be in the two letter format of ISO 3166-1 alpha-2, currently passed in: '
-                . (\strlen($code) > 20 ? \substr($code, 0, 20) . '...' : $code)
+                . (\mb_strlen($code, 'UTF-8') > 20 ? \mb_substr($code, 0, 20, 'UTF-8') . '...' : $code)
             );
         }
         return $code;

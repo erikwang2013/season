@@ -119,6 +119,27 @@ class SeasonServiceTest extends TestCase
         new SeasonService('123');
     }
 
+    public function testInvalidDefaultCodeExceptionMessageIsBoundedAndValidUtf8(): void
+    {
+        $short = str_repeat('中', 7);
+        try {
+            new SeasonService($short);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertTrue(\mb_check_encoding($e->getMessage(), 'UTF-8'));
+            $this->assertStringEndsWith($short, $e->getMessage());
+        }
+
+        $long = str_repeat('中', 21);
+        try {
+            new SeasonService($long);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertTrue(\mb_check_encoding($e->getMessage(), 'UTF-8'));
+            $this->assertStringEndsWith(str_repeat('中', 20) . '...', $e->getMessage());
+        }
+    }
+
     // ── Emoji / mascot ──────────────────────────────────────────
 
     public function testGetSeasonEmojiDelegatesToCore(): void

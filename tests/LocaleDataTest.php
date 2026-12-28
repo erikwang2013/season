@@ -53,6 +53,11 @@ class LocaleDataTest extends TestCase
         }
     }
 
+    public function testNorwegianMacrolanguageAliasMatchesBokmal(): void
+    {
+        $this->assertSame(LocaleData::NAMES['nb'], LocaleData::NAMES['no']);
+    }
+
     public function testEnUsOverrideDiffersFromEnOnAutumnOnly(): void
     {
         $this->assertSame('Fall', LocaleData::OVERRIDES['en_us'][CountrySeason::SEASON_AUTUMN]);

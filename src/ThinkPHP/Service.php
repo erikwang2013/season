@@ -11,9 +11,18 @@ class Service extends ThinkService
 {
     public function register(): void
     {
+        // ThinkPHP does not auto-merge package config; merge defaults here with
+        // user config taking precedence, matching Laravel's mergeConfigFrom().
+        $defaults = require \dirname(__DIR__, 2) . '/config/country_season.php';
+        $current = $this->app->config->get('country_season', []);
+        $this->app->config->set(
+            \array_merge(\is_array($defaults) ? $defaults : [], \is_array($current) ? $current : []),
+            'country_season'
+        );
+
         $this->app->bind(SeasonService::class, function ($app) {
             $config = $app->config->get('country_season', []);
-            $code = $config['default_country_code'] ?? null;
+            $code = \is_array($config) ? ($config['default_country_code'] ?? null) : null;
 
             return new SeasonService(\is_string($code) ? $code : null);
         });

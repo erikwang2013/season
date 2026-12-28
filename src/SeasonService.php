@@ -177,8 +177,11 @@ class SeasonService
         }
         $normalized = \strtoupper(\trim($code));
         if (!CountrySeason::isValidCode($normalized)) {
+            $preview = \mb_strlen($code, 'UTF-8') > 20
+                ? \mb_substr($code, 0, 20, 'UTF-8') . '...'
+                : $code;
             throw new \InvalidArgumentException(
-                'The default country code must be a valid ISO 3166-1 alpha-2 two-letter code, got: ' . $code
+                'The default country code must be a valid ISO 3166-1 alpha-2 two-letter code, got: ' . $preview
             );
         }
         $this->defaultCountryCode = $normalized;

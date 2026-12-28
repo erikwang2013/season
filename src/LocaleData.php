@@ -152,6 +152,13 @@ class LocaleData
             CountrySeason::SEASON_AUTUMN => 'høst',
             CountrySeason::SEASON_WINTER => 'vinter',
         ],
+        // "no" is the BCP 47 macrolanguage tag for Norwegian; alias to Bokmål.
+        'no' => [
+            CountrySeason::SEASON_SPRING => 'vår',
+            CountrySeason::SEASON_SUMMER => 'sommer',
+            CountrySeason::SEASON_AUTUMN => 'høst',
+            CountrySeason::SEASON_WINTER => 'vinter',
+        ],
         'ro' => [
             CountrySeason::SEASON_SPRING => 'primăvară',
             CountrySeason::SEASON_SUMMER => 'vară',
