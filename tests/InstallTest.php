@@ -21,6 +21,7 @@ class InstallTest extends TestCase
         $this->assertFalse(function_exists('base_path'));
         $this->assertFalse(function_exists('copy_dir'));
         $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Install requires a webman environment.');
         Install::install();
     }
 
@@ -28,6 +29,7 @@ class InstallTest extends TestCase
     {
         $this->assertFalse(function_exists('remove_dir'));
         $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Uninstall requires a webman environment.');
         Install::uninstall();
     }
 

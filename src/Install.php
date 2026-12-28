@@ -49,7 +49,7 @@ class Install
     protected static function uninstallByRelation(): void
     {
         if (!\function_exists('base_path') || !\function_exists('remove_dir')) {
-            throw new \RuntimeException('Install requires a webman environment.');
+            throw new \RuntimeException('Uninstall requires a webman environment.');
         }
         $base = base_path();
         foreach (static::$pathRelation as $_source => $dest) {

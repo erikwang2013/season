@@ -40,15 +40,19 @@ class ConfigProviderTest extends TestCase
         $this->assertSame(sys_get_temp_dir() . '/config/autoload/country_season.php', $publish['destination']);
     }
 
-    public function testDependencyResolvesWithoutGlobalConfigFunction(): void
+    public function testDependencyFallsBackToPackagedDefaultWithoutGlobalConfigFunction(): void
     {
         $this->assertFalse(function_exists('config'));
 
         $closure = (new ConfigProvider())()['dependencies'][SeasonService::class];
         $service = $closure();
+        $defaults = require __DIR__ . '/../../config/country_season.php';
 
         $this->assertInstanceOf(SeasonService::class, $service);
-        $this->assertNull($service->getSeasonForDefault());
+        $this->assertSame(
+            (new SeasonService($defaults['default_country_code']))->getSeasonForDefault(new \DateTimeImmutable('2026-07-15')),
+            $service->getSeasonForDefault(new \DateTimeImmutable('2026-07-15'))
+        );
     }
 
     public function testDependencyUsesGlobalConfigFunction(): void
@@ -57,14 +61,23 @@ class ConfigProviderTest extends TestCase
         $this->assertTrue(function_exists('config'));
 
         $closure = (new ConfigProvider())()['dependencies'][SeasonService::class];
+        $defaults = require __DIR__ . '/../../config/country_season.php';
+        $july = new \DateTimeImmutable('2026-07-15');
 
         \HyperfConfigFixture::$values['country_season.default_country_code'] = 'AU';
         $service = $closure();
         $this->assertInstanceOf(SeasonService::class, $service);
-        $this->assertSame('winter', $service->getSeasonForDefault(new \DateTimeImmutable('2026-07-15')));
+        $this->assertSame('winter', $service->getSeasonForDefault($july));
+
+        \HyperfConfigFixture::$values['country_season.default_country_code'] = '';
+        $service = $closure();
+        $this->assertNull($service->getSeasonForDefault());
 
         \HyperfConfigFixture::$values['country_season.default_country_code'] = null;
         $service = $closure();
-        $this->assertNull($service->getSeasonForDefault());
+        $this->assertSame(
+            (new SeasonService($defaults['default_country_code']))->getSeasonForDefault($july),
+            $service->getSeasonForDefault($july)
+        );
     }
 }

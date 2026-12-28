@@ -34,7 +34,7 @@ season/
 ├── config/params.php, di.php  Yii 3 config-plugin (default param + container binding)
 ├── docs/                      Mascot and diagrams (mascot / architecture / function / lifecycle .svg)
 ├── tests/                     PHPUnit suite (framework stubs under tests/Stubs)
-└── composer.json              PSR-4 + files autoload, Laravel / ThinkPHP / Hyperf / Yii declarations
+└── composer.json              PSR-4 + files autoload, Laravel / ThinkPHP / Hyperf / Yii / webman declarations
 ```
 
 ## Architecture
@@ -85,10 +85,10 @@ new \Erikwang2013\Season\SeasonService('CN');
 
 ## webman plugin
 
-After installing the dependency, from your webman project root (with `webman/console` installed):
+Webman's default `composer.json` hooks (`support\Plugin::install`) publish the plugin config automatically on `composer require erikwang2013/season`. If those hooks are not enabled or were added later, run from your webman project root (with `webman/console` installed):
 
 ```bash
-php webman install erikwang2013/season
+php webman plugin:install erikwang2013/season
 ```
 
 Or manually copy `vendor/erikwang2013/season/src/config/plugin/erikwang2013/season` to `config/plugin/erikwang2013/season` in your project.
@@ -111,7 +111,7 @@ Composer’s **think extension** discovery registers `Erikwang2013\Season\ThinkP
 
 ## Hyperf 2 / 3
 
-**Hyperf ConfigProvider** merges config: **`SeasonService`** is bound; default country code is read from **`country_season.default_country_code`**.
+**Hyperf ConfigProvider** binds **`SeasonService`** and exposes a publishable config; the default country code is read from **`country_season.default_country_code`**, falling back to the packaged default (**`CN`** or **`COUNTRY_SEASON_DEFAULT`**) when the key is absent.
 
 Optional: publish config:
 
@@ -119,7 +119,7 @@ Optional: publish config:
 php bin/hyperf.php vendor:publish erikwang2013/season
 ```
 
-After `config/autoload/country_season.php` exists, adjust as needed; otherwise built-in default **`CN`** applies (override via **`COUNTRY_SEASON_DEFAULT`** or custom config).
+After `config/autoload/country_season.php` exists, adjust as needed.
 
 ## Yii 2
 
