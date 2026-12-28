@@ -25,8 +25,12 @@ class Config
         return $this->items[$key] ?? $default;
     }
 
-    public function set(string $key, $value): void
+    public function set(array $config, ?string $name = null): void
     {
-        $this->items[$key] = $value;
+        if ($name === null || $name === '') {
+            $this->items = \array_merge($this->items, \array_change_key_case($config));
+            return;
+        }
+        $this->items[$name] = \array_merge($this->items[$name] ?? [], $config);
     }
 }

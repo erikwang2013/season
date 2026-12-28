@@ -218,6 +218,14 @@ class CountrySeasonTest extends TestCase
         $this->assertSame('Summer', CountrySeason::getSeasonNameLocalized('US', '', new \DateTimeImmutable('2026-07-15')));
     }
 
+    public function testGetSeasonNameLocalizedNorwegian(): void
+    {
+        $autumn = new \DateTimeImmutable('2026-10-15');
+        $this->assertSame('høst', CountrySeason::getSeasonNameLocalized('NO', 'no', $autumn));
+        $this->assertSame('høst', CountrySeason::getSeasonNameLocalized('NO', 'no_NO', $autumn));
+        $this->assertSame('høst', CountrySeason::getSeasonNameLocalized('NO', 'nb', $autumn));
+    }
+
     // ── getSupportedLocales ─────────────────────────────────────
 
     public function testGetSupportedLocales(): void
@@ -229,6 +237,7 @@ class CountrySeasonTest extends TestCase
         $this->assertContains('zh', $locales);
         $this->assertContains('ja', $locales);
         $this->assertContains('de', $locales);
+        $this->assertContains('no', $locales);
     }
 
     public function testGetSupportedLocalesCoversAllLocaleDataKeys(): void
@@ -271,6 +280,27 @@ class CountrySeasonTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         CountrySeason::getCountryFlagEmoji('123');
+    }
+
+    public function testInvalidCodeExceptionMessageKeepsMultibyteInputValidUtf8(): void
+    {
+        $short = str_repeat('中', 7); // 21 bytes, 7 characters: byte truncation used to split a char
+        try {
+            CountrySeason::getSeason($short);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertTrue(\mb_check_encoding($e->getMessage(), 'UTF-8'));
+            $this->assertStringEndsWith($short, $e->getMessage());
+        }
+
+        $long = str_repeat('中', 21);
+        try {
+            CountrySeason::getSeason($long);
+            $this->fail('Expected InvalidArgumentException');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertTrue(\mb_check_encoding($e->getMessage(), 'UTF-8'));
+            $this->assertStringEndsWith(str_repeat('中', 20) . '...', $e->getMessage());
+        }
     }
 
     // ── Edge cases ──────────────────────────────────────────────
@@ -332,5 +362,31 @@ class CountrySeasonTest extends TestCase
         foreach ($southern as $code) {
             $this->assertSame('south', CountrySeason::getHemisphere($code), "Failed for $code");
         }
+    }
+
+    public function testProtectedHooksResolveThroughLateStaticBinding(): void
+    {
+        $subclass = new class extends CountrySeason {
+            protected static function seasonToNameZh(string $season): string
+            {
+                return 'custom-zh:' . $season;
+            }
+
+            protected static function resolveSeasonNamesForLocale(string $locale): array
+            {
+                return [
+                    CountrySeason::SEASON_SPRING => 'Custom Spring',
+                    CountrySeason::SEASON_SUMMER => 'Custom Summer',
+                    CountrySeason::SEASON_AUTUMN => 'Custom Autumn',
+                    CountrySeason::SEASON_WINTER => 'Custom Winter',
+                ];
+            }
+        };
+
+        $class = $subclass::class;
+        $july = new \DateTimeImmutable('2026-07-15');
+
+        $this->assertSame('custom-zh:summer', $class::getSeasonNameZh('CN', $july));
+        $this->assertSame('Custom Summer', $class::getSeasonNameLocalized('CN', 'de', $july));
     }
 }
