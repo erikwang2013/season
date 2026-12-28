@@ -32,7 +32,7 @@ season/
 ├── config/params.php, di.php  Yii 3 config-plugin（默认参数 + 容器绑定）
 ├── docs/                      吉祥物与架构图（mascot / architecture / function / lifecycle .svg）
 ├── tests/                     PHPUnit 用例（tests/Stubs 下为框架桩）
-└── composer.json              PSR-4 + files 自动加载，Laravel / ThinkPHP / Hyperf / Yii 扩展声明
+└── composer.json              PSR-4 + files 自动加载，Laravel / ThinkPHP / Hyperf / Yii / webman 扩展声明
 ```
 
 ## 架构设计
@@ -84,10 +84,10 @@ new \Erikwang2013\Season\SeasonService('CN');
 
 ## 在 webman 中安装插件
 
-安装完依赖后，在 webman 项目根目录执行（需已安装 webman/console）：
+webman 默认的 `composer.json` 钩子（`support\Plugin::install`）会在 `composer require erikwang2013/season` 时自动发布插件配置。若钩子未启用或安装时尚未配置钩子，可在 webman 项目根目录执行（需已安装 webman/console）：
 
 ```bash
-php webman install erikwang2013/season
+php webman plugin:install erikwang2013/season
 ```
 
 或手动将 `vendor/erikwang2013/season/src/config/plugin/erikwang2013/season` 复制到项目的 `config/plugin/erikwang2013/season`。
@@ -110,7 +110,7 @@ php artisan vendor:publish --tag=country-season-config
 
 ## Hyperf 2 / 3
 
-安装后由 **Hyperf ConfigProvider** 机制合并依赖：向容器绑定 **`SeasonService`**，并从配置 **`country_season.default_country_code`** 读取默认国家码。
+安装后由 **Hyperf ConfigProvider** 向容器绑定 **`SeasonService`** 并提供可发布配置：默认国家码读取 **`country_season.default_country_code`**，配置缺失时回退到包内默认值（**`CN`** 或环境变量 **`COUNTRY_SEASON_DEFAULT`**）。
 
 可选：发布配置文件到项目：
 
@@ -118,7 +118,7 @@ php artisan vendor:publish --tag=country-season-config
 php bin/hyperf.php vendor:publish erikwang2013/season
 ```
 
-生成 `config/autoload/country_season.php` 后按需修改；未发布时仍使用内置默认值 **`CN`**（可通过环境变量 **`COUNTRY_SEASON_DEFAULT`** 等在自定义配置中覆盖）。
+生成 `config/autoload/country_season.php` 后按需修改。
 
 ## Yii 2
 
