@@ -107,7 +107,7 @@ This creates `config/country_season.php`; `default_country_code` maps to **`COUN
 
 ## ThinkPHP 6 / 8
 
-Composer’s **think extension** discovery registers `Erikwang2013\Season\ThinkPHP\Service`, binds **`SeasonService`**, and merges the package `config/country_season.php` into **`country_season`**. Resolve `Erikwang2013\Season\SeasonService` from the container or use dependency injection.
+Composer’s **think extension** discovery registers `Erikwang2013\Season\ThinkPHP\Service` (also runnable via `php think service:discover`), binds **`SeasonService`**, and merges the package `config/country_season.php` into **`country_season`** (app config takes precedence over package defaults). Resolve `Erikwang2013\Season\SeasonService` from the container or use dependency injection.
 
 ## Hyperf 2 / 3
 
@@ -349,13 +349,15 @@ echo country_season_mascot('JP');          // global helper; null returns the ne
 ## Testing
 
 ```bash
-composer test       # PHPUnit (coverage reports are CI-only; add -- --no-coverage locally)
+composer test       # PHPUnit (117 tests / 592 assertions; coverage reports are CI-only; add -- --no-coverage locally)
 composer analyse    # PHPStan (static analysis)
 ```
 
+CI runs the suite on PHP 8.0–8.6; PHP 8.5 and 8.6 are verified compatible.
+
 ## Requirements
 
-- PHP >= 8.0
+- PHP >= 8.0 (CI-tested on PHP 8.0–8.6)
 - **mbstring** extension (flag emoji uses `mb_chr`)
 - No Composer needed — `require src/bootstrap.php` (see "Native PHP" above)
 - Optional: `workerman/webman-framework`, `illuminate/support`, `topthink/framework`, `hyperf/framework`, `yiisoft/yii2`, `yiisoft/config`
