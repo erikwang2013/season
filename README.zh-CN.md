@@ -106,7 +106,7 @@ php artisan vendor:publish --tag=country-season-config
 
 ## ThinkPHP 6 / 8
 
-安装后由 Composer 的 **think 扩展机制** 自动发现 `Erikwang2013\Season\ThinkPHP\Service`，注册 **`SeasonService`** 并合并包内 `config/country_season.php` 到配置项 **`country_season`**。在需要处通过容器解析 `Erikwang2013\Season\SeasonService` 或依赖注入使用。
+安装后由 Composer 的 **think 扩展机制** 自动发现 `Erikwang2013\Season\ThinkPHP\Service`（也可手动运行 `php think service:discover`），注册 **`SeasonService`** 并合并包内 `config/country_season.php` 到配置项 **`country_season`**（应用配置优先于包内默认值）。在需要处通过容器解析 `Erikwang2013\Season\SeasonService` 或依赖注入使用。
 
 ## Hyperf 2 / 3
 
@@ -350,13 +350,15 @@ echo country_season_mascot('JP');          // 全局函数；传 null 得到中�
 ## 测试
 
 ```bash
-composer test       # PHPUnit（覆盖率报告仅在 CI 生成，本地可加 -- --no-coverage）
+composer test       # PHPUnit（117 个测试 / 592 个断言；覆盖率报告仅在 CI 生成，本地可加 -- --no-coverage）
 composer analyse    # PHPStan 静态分析
 ```
 
+CI 在 PHP 8.0–8.6 上运行测试，PHP 8.5 / 8.6 已验证兼容。
+
 ## 要求
 
-- PHP >= 8.0
+- PHP >= 8.0（CI 覆盖 PHP 8.0–8.6）
 - 扩展 **mbstring**（旗帜 Emoji 依赖 `mb_chr`）
 - 无需 Composer：可直接 `require src/bootstrap.php`（见「原生 PHP」一节）
 - 可选：`workerman/webman-framework`（webman 插件）、`illuminate/support`（Laravel）、`topthink/framework`（ThinkPHP）、`hyperf/framework`（Hyperf）、`yiisoft/yii2`（Yii 2）、`yiisoft/config`（Yii 3）

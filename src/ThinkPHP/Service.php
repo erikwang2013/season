@@ -20,7 +20,9 @@ class Service extends ThinkService
             'country_season'
         );
 
-        $this->app->bind(SeasonService::class, function ($app) {
+        // ThinkPHP invokes bound closures without injecting `$app`, so capture it.
+        $app = $this->app;
+        $this->app->bind(SeasonService::class, function () use ($app) {
             $config = $app->config->get('country_season', []);
             $code = \is_array($config) ? ($config['default_country_code'] ?? null) : null;
 

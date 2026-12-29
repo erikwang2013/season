@@ -32,7 +32,7 @@ class App
     {
         $concrete = $this->bindings[$abstract] ?? null;
         if ($concrete instanceof \Closure) {
-            return $concrete($this);
+            return $concrete();
         }
         return $concrete;
     }
